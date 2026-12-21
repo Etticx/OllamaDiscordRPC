@@ -1,0 +1,14 @@
+{
+  "clientId": "1584536656604565536",
+  "logos": {
+    "llama": "https://avatars.githubusercontent.com/u/153379578?v=4&s=512",
+    "qwen": "https://avatars.githubusercontent.com/u/141221163?v=4&s=512",
+    "deepseek": "https://avatars.githubusercontent.com/u/148330874?v=4&s=512",
+    "gemma": "https://avatars.githubusercontent.com/u/271369873?v=4&s=512",
+    "mistral": "https://avatars.githubusercontent.com/u/132372032?v=4&s=512",
+    "phi": "https://avatars.githubusercontent.com/u/6154722?v=4&s=512",
+    "gpt-oss": "https://avatars.githubusercontent.com/u/14957082?v=4&s=512",
+    "ollama": "https://avatars.githubusercontent.com/u/151674099?v=4&s=512",
+    "idle": "https://avatars.githubusercontent.com/u/151674099?v=4&s=512"
+  }
+}

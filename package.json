@@ -1,0 +1,16 @@
+{
+  "name": "ollama-status",
+  "version": "1.0.0",
+  "description": "",
+  "main": "rpc.js",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@xhayper/discord-rpc": "^1.5.1"
+  }
+}

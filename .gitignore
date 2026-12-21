@@ -1,0 +1,8 @@
+node_modules/
+*.exe
+# written while running
+display.txt
+daemon.pid
+# artwork: bring your own, see README
+ollama.png
+ollama.ico

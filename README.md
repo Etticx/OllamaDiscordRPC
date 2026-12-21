@@ -19,16 +19,29 @@ Hugging Face names like `hf.co/user/gemma-4-E4B-it-uncensored-heretic-GGUF:Q4_K_
 
 When Ollama unloads the model (about 5 minutes after last use) it shows the idle logo, `Idle` and `Last used: gemma-4-E4B`.
 
-## Setup
+## Install
 
-You need Node.js 18 or newer, Ollama, and the Discord desktop app.
+You need Windows 10 or 11, [Node.js](https://nodejs.org) 18 or newer, [Ollama](https://ollama.com) and the Discord desktop app.
 
-1. Clone this repo and run `npm install`.
-2. Create an application named **Ollama** at https://discord.com/developers/applications and put its Application ID in `config.json` as `clientId`.
-3. Optional: put public image links (square, 512x512 or larger) in `config.json` under `logos`. Models are matched by name: `llama`, `qwen`/`qwq`, `deepseek`, `gemma`, `mistral`/`devstral`, `phi`, `gpt-oss`. Anything else uses `ollama`, and `idle` is shown when no model is loaded. An empty link means no image.
-4. Add your own artwork to the folder: `ollama.png` (window and tray icon) and `ollama.ico` (exe icon).
-5. Build the launcher with the command at the top of `launcher.cs`.
-6. Run `Ollama Status.exe`. Closing the window keeps it in the tray. Right-click the tray icon and choose Quit to stop it.
+```powershell
+git clone https://github.com/Etticx/OllamaDiscordRPC.git
+cd OllamaDiscordRPC
+npm install
+npm run build
+```
+
+Then double-click `Ollama Status.exe`. Closing its window keeps it in the tray. Right-click the tray icon and choose Quit to stop it.
+
+`npm run build` downloads Ollama's logo from GitHub once, makes `ollama.png` and `ollama.ico` from it, and builds the exe. Put your own `ollama.png` and `ollama.ico` in the folder first to use other artwork.
+
+To start it with Windows, press Win+R, type `shell:startup`, and put a shortcut to `Ollama Status.exe` in that folder.
+
+## Settings
+
+All optional, in `config.json`:
+
+- `clientId`: the Discord application whose name is shown as the title. The default one is named Ollama. To use your own, create one at https://discord.com/developers/applications and paste its Application ID.
+- `logos`: image links (square, 512x512 or larger) by model family: `llama`, `qwen` (also `qwq`), `deepseek`, `gemma`, `mistral` (also `devstral`), `phi`, `gpt-oss`. Other models use `ollama`, and `idle` is shown when no model is loaded. An empty link means no image. The defaults are each company's GitHub profile picture.
 
 ## Privacy
 

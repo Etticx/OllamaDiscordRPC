@@ -14,7 +14,7 @@ if (Test-Path $pidFile) {
   $old = Get-Process -Id ([int](Get-Content $pidFile)) -ErrorAction SilentlyContinue
   if ($old -and $old.ProcessName -eq 'node') { Stop-Process -Id $old.Id -Force }
 }
-$daemon = Start-Process (Get-Command node).Source -ArgumentList "`"$dir\rpc.js`"" -WindowStyle Hidden -PassThru
+$daemon = Start-Process (Get-Command node).Source -ArgumentList "--experimental-sqlite --no-warnings `"$dir\rpc.js`"" -WindowStyle Hidden -PassThru
 
 # Icon and window picture: ollama.png (bring your own, see README).
 $img = [System.Drawing.Bitmap]::new((Join-Path $dir 'ollama.png'))

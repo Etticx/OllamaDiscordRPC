@@ -4,7 +4,7 @@
   "description": "",
   "main": "rpc.js",
   "scripts": {
-    "test": "node test.js",
+    "test": "node --experimental-sqlite --no-warnings test.js",
     "build": "powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1"
   },
   "keywords": [],

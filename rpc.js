@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const OLLAMA = 'http://127.0.0.1:11434/api/ps'; // not localhost: Node tries IPv6 first and Ollama listens on IPv4 only
+const OLLAMA = 'http://127.0.0.1:11434/api/'; // not localhost: Node tries IPv6 first and Ollama listens on IPv4 only
 const DISPLAY = path.join(__dirname, 'display.txt');
 
 // Model name prefix -> logo key in config.json. First match wins.
@@ -45,34 +45,40 @@ function where(m) {
 // The model used last: Ollama pushes expires_at forward on every request.
 const latest = models => [...models].sort((a, b) => Date.parse(b.expires_at) - Date.parse(a.expires_at))[0];
 
-// Turns the /api/ps model list into the Discord activity. `mem` carries the last model and timer between polls.
-function activity(models, mem, logos = {}, now = Date.now()) {
-  const m = latest(models || []);
-  if (!m) {
-    mem.running = false;
-    return {
-      details: 'Idle',
-      ...(mem.last && { state: `Last used: ${parse(mem.last).base}`.slice(0, 128) }),
-      startTimestamp: mem.startedAt || now,
-      ...(logos.idle && { largeImageKey: logos.idle, largeImageText: 'Idle' }),
-    };
+// The model picked in the Ollama desktop app's model menu, from the app's own settings database.
+// node:sqlite needs Node 22 (rpc.js is started with --experimental-sqlite); without it the app's pick is skipped.
+function selectedModel(file = path.join(process.env.LOCALAPPDATA || '', 'Ollama', 'db.sqlite')) {
+  try {
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(file, { readOnly: true });
+    try { return db.prepare('SELECT selected_model FROM settings').get()?.selected_model || null; } finally { db.close(); }
+  } catch { return null; }
+}
+
+// Builds the Discord activity. Shows the model picked in the app, else the loaded one, else the last one shown:
+// it never goes idle. `loaded` is /api/ps, `installed` is /api/tags. `mem` keeps the model and timer between polls.
+function activity({ loaded = [], installed = [], selected } = {}, mem, logos = {}, now = Date.now()) {
+  const name = selected || latest(loaded)?.name || mem.last;
+  if (!name) {
+    mem.startedAt ||= now;
+    return { details: 'Ollama', startTimestamp: mem.startedAt, ...(logos.ollama && { largeImageKey: logos.ollama, largeImageText: 'Ollama' }) };
   }
-  if (!mem.running || mem.last !== m.name) mem.startedAt = now; // a fresh load starts the timer
-  mem.running = true;
-  mem.last = m.name;
-  const d = m.details || {};
-  const logo = logos[family(m.name, d.family)] || logos.ollama;
-  const p = parse(m.name);
+  if (mem.last !== name) mem.startedAt = now; // switching models starts the timer
+  mem.last = name;
+  const running = loaded.find(m => m.name === name);
+  const d = (running || installed.find(m => m.name === name) || {}).details || {};
+  const logo = logos[family(name, d.family)] || logos.ollama;
+  const p = parse(name);
   const quant = d.quantization_level && d.quantization_level !== 'unknown' ? d.quantization_level : p.quant;
   return {
     details: `Running ${p.base}`.slice(0, 128),
-    state: [...p.tags, d.parameter_size, quant, where(m)].filter(Boolean).join(' · ').slice(0, 128),
+    state: [...p.tags, d.parameter_size, quant, running && where(running)].filter(Boolean).join(' · ').slice(0, 128),
     startTimestamp: mem.startedAt,
-    ...(logo && { largeImageKey: logo, largeImageText: shortName(m.name) }),
+    ...(logo && { largeImageKey: logo, largeImageText: shortName(name) }),
   };
 }
 
-module.exports = { shortName, parse, family, where, activity };
+module.exports = { shortName, parse, family, where, selectedModel, activity };
 
 if (require.main === module) {
   const { Client } = require('@xhayper/discord-rpc');
@@ -84,9 +90,9 @@ if (require.main === module) {
   let ready = false;
 
   async function push() {
-    let models = [];
-    try { models = (await (await fetch(OLLAMA)).json()).models; } catch {} // Ollama not running counts as idle
-    const a = activity(models, mem, cfg.logos);
+    const list = what => fetch(OLLAMA + what).then(r => r.json()).then(j => j.models || []).catch(() => []); // Ollama off: empty
+    const [loaded, installed] = await Promise.all([list('ps'), list('tags')]);
+    const a = activity({ loaded, installed, selected: selectedModel() }, mem, cfg.logos);
     if (!ready) return show('Waiting for Discord to open...');
     const { largeImageKey, largeImageText, ...plain } = a;
     // A bad image URL makes Discord reject the whole status, so fall back to no image.

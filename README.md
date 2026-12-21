@@ -17,11 +17,11 @@ uncensored · heretic · 7.52B · Q4_K_M · GPU+CPU
 
 Hugging Face names like `hf.co/user/gemma-4-E4B-it-uncensored-heretic-GGUF:Q4_K_M` are shortened. Words like `uncensored`, `abliterated`, `heretic`, `coder` and `thinking` move to the bottom line (the list is `TAGS` in `rpc.js`).
 
-When Ollama unloads the model (about 5 minutes after last use) it shows the idle logo, `Idle` and `Last used: gemma-4-E4B`.
+It shows the model picked in the Ollama app's model menu, so switching models there switches the status. Without the app (CLI, Open WebUI, coding tools) it shows the most recently used loaded model. It never goes idle: when Ollama unloads the model it keeps showing it, just without GPU/CPU, and the timer keeps running until you switch models.
 
 ## Install
 
-You need Windows 10 or 11, [Node.js](https://nodejs.org) 18 or newer, [Ollama](https://ollama.com) and the Discord desktop app.
+You need Windows 10 or 11, [Node.js](https://nodejs.org) 22 or newer, [Ollama](https://ollama.com) and the Discord desktop app.
 
 ```powershell
 git clone https://github.com/Etticx/OllamaDiscordRPC.git
@@ -41,11 +41,11 @@ To start it with Windows, press Win+R, type `shell:startup`, and put a shortcut 
 All optional, in `config.json`:
 
 - `clientId`: the Discord application whose name is shown as the title. The default one is named Ollama. To use your own, create one at https://discord.com/developers/applications and paste its Application ID.
-- `logos`: image links (square, 512x512 or larger) by model family: `llama`, `qwen` (also `qwq`), `deepseek`, `gemma`, `mistral` (also `devstral`), `phi`, `gpt-oss`. Other models use `ollama`, and `idle` is shown when no model is loaded. An empty link means no image. The defaults are each company's GitHub profile picture.
+- `logos`: image links (square, 512x512 or larger) by model family: `llama`, `qwen` (also `qwq`), `deepseek`, `gemma`, `mistral` (also `devstral`), `phi`, `gpt-oss`. Other models use `ollama`. An empty link means no image. The defaults are each company's GitHub profile picture.
 
 ## Privacy
 
-It only asks Ollama on your own PC (`http://127.0.0.1:11434/api/ps`) which model is loaded. Prompts and chats are never read.
+It asks Ollama on your own PC (`http://127.0.0.1:11434/api/`) which models are loaded and installed, and reads one setting, the selected model, from the Ollama app's settings file (`%LOCALAPPDATA%\Ollama\db.sqlite`, opened read-only). Prompts and chats are never read.
 Discord gets the model name, its tags (such as `uncensored`), size, quantization, GPU/CPU and start time, and shows them to anyone who can see your profile.
 
 ## Tests

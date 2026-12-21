@@ -45,8 +45,8 @@ All optional, in `config.json`:
 
 ## Privacy
 
-It only reads `http://localhost:11434/api/ps` on your PC. Prompts are never read.
-Discord gets the model name, size, quantization, GPU/CPU and start time.
+It only asks Ollama on your own PC (`http://127.0.0.1:11434/api/ps`) which model is loaded. Prompts and chats are never read.
+Discord gets the model name, its tags (such as `uncensored`), size, quantization, GPU/CPU and start time, and shows them to anyone who can see your profile.
 
 ## Tests
 

@@ -1,5 +1,5 @@
 // Source of "Ollama Status.exe": starts tray.ps1 (next to the exe) with no console window.
-// Rebuild: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /win32icon:ollama.ico /out:"Ollama Status.exe" launcher.cs
+// Build: npm run build (see build.ps1)
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;

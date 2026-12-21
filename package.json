@@ -4,7 +4,8 @@
   "description": "",
   "main": "rpc.js",
   "scripts": {
-    "test": "node test.js"
+    "test": "node test.js",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1"
   },
   "keywords": [],
   "author": "",
